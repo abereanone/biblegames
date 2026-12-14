@@ -1,4 +1,4 @@
-const CACHE_VERSION = "biblegames-v1";
+const CACHE_VERSION = "biblegames-v2";
 const PRECACHE_URLS = [
   "/",
   "/about",
