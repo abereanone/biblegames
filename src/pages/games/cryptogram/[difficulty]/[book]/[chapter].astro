@@ -124,14 +124,14 @@ const subtitleText = chapterData
             </select>
           </div>
           <div>
-            <select id="cg-book-select" name="cg-book">
+            <select id="cg-book-select" aria-label="Book" name="cg-book">
               {filteredBooks.map((book) => (
                 <option value={book.code} selected={book.code === selectedFilteredBook?.code}>{book.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <select id="cg-chapter-select" name="cg-chapter">
+            <select id="cg-chapter-select" aria-label="Chapter" name="cg-chapter">
               {Array.from({ length: selectedFilteredBook?.chapterCount ?? 1 }, (_, index) => {
                 const chapter = index + 1;
                 return <option value={chapter} selected={chapter === selectedChapter}>{chapter}</option>;
@@ -139,7 +139,7 @@ const subtitleText = chapterData
             </select>
           </div>
           <div>
-            <select id="verse-select">
+            <select id="verse-select" aria-label="Verse">
               {verseOptions.map((verse) => (
                 <option value={verse.key} selected={verse.key === defaultVerseKey}>
                   {verse.reference}
@@ -151,7 +151,7 @@ const subtitleText = chapterData
 
         <div class="field-grid cryptogram-tools-row no-print">
           <div class="cryptogram-clue-control">
-            <select id="clue-count-select">
+            <select id="clue-count-select" aria-label="Number of clues">
               {Array.from({ length: 27 }, (_, index) => (
                 <option value={index} selected={index === hintCount}>
                   {`${index} ${index === 1 ? "Clue" : "Clues"}`}

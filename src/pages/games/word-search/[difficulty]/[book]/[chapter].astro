@@ -89,14 +89,14 @@ function puzzleSourceLine(value: PuzzleDifficulty, bookName: string, chapter: nu
             </select>
           </div>
           <div>
-            <select id="ws-book-select" name="ws-book">
+            <select id="ws-book-select" aria-label="Book" name="ws-book">
               {books.map((book) => (
                 <option value={book.code} selected={book.code === selectedBook?.code}>{book.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <select id="ws-chapter-select" name="ws-chapter">
+            <select id="ws-chapter-select" aria-label="Chapter" name="ws-chapter">
               {Array.from({ length: selectedBook?.chapterCount ?? 1 }, (_, index) => {
                 const chapter = index + 1;
                 return <option value={chapter} selected={chapter === selectedChapter}>{chapter}</option>;

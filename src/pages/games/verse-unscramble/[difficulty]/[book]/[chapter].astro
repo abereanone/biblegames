@@ -91,14 +91,14 @@ const difficultyLinks = DIFFICULTIES.map((value) => ({
             </select>
           </div>
           <div>
-            <select id="vu-book-select" name="vu-book">
+            <select id="vu-book-select" aria-label="Book" name="vu-book">
               {books.map((book) => (
                 <option value={book.code} selected={book.code === selectedBook?.code}>{book.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <select id="vu-chapter-select" name="vu-chapter">
+            <select id="vu-chapter-select" aria-label="Chapter" name="vu-chapter">
               {Array.from({ length: selectedBook?.chapterCount ?? 1 }, (_, index) => {
                 const chapter = index + 1;
                 return <option value={chapter} selected={chapter === selectedChapter}>{chapter}</option>;
@@ -106,7 +106,7 @@ const difficultyLinks = DIFFICULTIES.map((value) => ({
             </select>
           </div>
           <div>
-            <select id="vu-verse-select" name="vu-verse">
+            <select id="vu-verse-select" aria-label="Verse" name="vu-verse">
               {verseOptions.map((verse) => (
                 <option value={verse.key} selected={verse.key === selectedVerseKey}>{verse.reference}</option>
               ))}
@@ -115,7 +115,7 @@ const difficultyLinks = DIFFICULTIES.map((value) => ({
         </div>
         <div class="field-grid vu-tools-row no-print">
           <div class="vu-clue-control">
-            <select id="vu-clue-count-select">
+            <select id="vu-clue-count-select" aria-label="Number of clues">
               {Array.from({ length: 6 }, (_, index) => (
                 <option value={index} selected={index === defaultClueCount}>
                   {`${index} ${index === 1 ? "Clue" : "Clues"}`}
