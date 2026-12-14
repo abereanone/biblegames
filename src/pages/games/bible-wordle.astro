@@ -110,7 +110,7 @@ const firstBook = wordleData.books[0];
   )}
 </Main>
 
-<script is:inline define:vars={{ books: wordleData.books, verses: wordleData.verses, encouragementMessages }}>
+<script is:inline define:vars={{ books: wordleData.books, encouragementMessages }}>
   const MAX_GUESSES = 6;
   const PUZZLE_EPOCH_UTC = Date.UTC(2026, 0, 1);
   const WEIGHTED_SELECTION_START_PUZZLE = 126;
@@ -118,12 +118,70 @@ const firstBook = wordleData.books[0];
   const STATS_ENABLED_KEY = "bg:bible-wordle:stats-enabled";
   const STATS_KEY = "bg:bible-wordle:stats";
   const bwBooks = Array.isArray(books) ? books : [];
-  const bwVerses = Array.isArray(verses) ? verses : [];
+  // Every verse in reading order, rebuilt from the books' verse numbers. The texts are
+  // not in the page: each book's are in /games/bible-wordle/verses/<book>.json, loaded
+  // for the puzzle's book only (see showVerseText). indexInBook is the verse's place in
+  // that file.
+  const bwVerses = [];
   const versesByBook = new Map();
-  for (const verse of bwVerses) {
-    const bookVerses = versesByBook.get(verse.bookCode) || [];
-    bookVerses.push(verse);
-    versesByBook.set(verse.bookCode, bookVerses);
+  for (const [bookOrder, book] of bwBooks.entries()) {
+    const bookVerses = [];
+    for (const { chapter, verseNumbers } of book.chapters) {
+      for (const verse of verseNumbers) {
+        const entry = {
+          key: `${book.code}.${chapter}.${verse}`,
+          reference: `${book.name} ${chapter}:${verse}`,
+          order: bwVerses.length,
+          bookCode: book.code,
+          bookName: book.name,
+          bookOrder,
+          chapter,
+          verse,
+          indexInBook: bookVerses.length,
+        };
+        bwVerses.push(entry);
+        bookVerses.push(entry);
+      }
+    }
+    if (bookVerses.length) {
+      versesByBook.set(book.code, bookVerses);
+    }
+  }
+  const bookTexts = new Map();
+
+  function loadBookTexts(bookCode) {
+    if (!bookTexts.has(bookCode)) {
+      const request = fetch(`/games/bible-wordle/verses/${bookCode}.json`)
+        .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+        .catch((error) => {
+          bookTexts.delete(bookCode);
+          throw error;
+        });
+      bookTexts.set(bookCode, request);
+    }
+    return bookTexts.get(bookCode);
+  }
+
+  function showVerseText(verse) {
+    if (!verseText) {
+      return;
+    }
+    verseText.textContent = "";
+    if (!verse) {
+      return;
+    }
+    loadBookTexts(verse.bookCode).then(
+      (texts) => {
+        if (targetVerse === verse) {
+          verseText.textContent = texts[verse.indexInBook] ?? "";
+        }
+      },
+      () => {
+        if (targetVerse === verse) {
+          verseText.textContent = "The verse could not be loaded. Check your connection and reload the page.";
+        }
+      }
+    );
   }
   const selectableBooks = bwBooks.filter((book) => (versesByBook.get(book.code) || []).length > 0);
   const puzzleTitle = document.getElementById("bw-puzzle-title");
@@ -533,9 +591,7 @@ const firstBook = wordleData.books[0];
       history.pushState(null, "", shareUrlForPuzzle(activePuzzleNumber));
     }
 
-    if (verseText) {
-      verseText.textContent = targetVerse?.text ?? "";
-    }
+    showVerseText(targetVerse);
 
     if (testamentSelect) {
       testamentSelect.value = currentTestamentFilter();
